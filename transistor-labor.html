@@ -1,0 +1,337 @@
+<title>Transistor-Labor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (Schule, Physik/Technik)
+   IDEA eine Platine auf dem Labortisch: Kupferbahnen auf grünem Lack, Messgeräte daneben
+   PICTURE der große Schaltplan auf Platinengrün, Strom fließt als leuchtende Punkte, LED glimmt
+   COLOUR heller Grund, Platinengrün #0f4d34, Kupfer #e3a25a, Strom-Gelb #ffe066, Bereichsfarben grau/orange/grün
+   TYPE Space Grotesk + IBM Plex Sans, Messwerte in IBM Plex Mono
+   LAYOUT Laptop: Schaltplan links (60 %), Regler rechts; darunter Kennlinie + Rechenweg; Telefon: Titel, Schaltplan, Statusleiste sticky, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#0c1410);--ink:light-dark(#102018,#e6efe8);--mut:light-dark(#4c5d53,#9fb3a6);--card:light-dark(#ffffff,#142019);--line:light-dark(#d3ddd5,#26372d);--pcb:#0f4d34;--pcb2:#0b3a27;--cu:#e3a25a;--amp:#ffe066;--off:light-dark(#6b7c86,#8fa1ab);--act:light-dark(#c46a00,#ffae3d);--sat:light-dark(#0e8a4a,#3ddc84);--warn:light-dark(#c0262d,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h2{font:700 24px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.lead{color:var(--mut);margin:0;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--pcb)}button:focus-visible,input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button[aria-pressed=true]{background:var(--pcb);color:#fff;border-color:var(--pcb)}
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.board{background:var(--pcb);border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #1d6b4a}
+.board svg{display:block;width:100%;height:auto}
+.board text{font-family:"IBM Plex Mono",monospace;font-size:15px;fill:#e9f5ee}
+.board .lbl{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:17px;fill:#fff}
+.wire{fill:none;stroke:var(--cu);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.part{fill:var(--pcb2);stroke:var(--cu);stroke-width:4}
+.flow{fill:none;stroke:var(--amp);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 18;animation:run 1s linear infinite;opacity:0}
+@keyframes run{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.chip{fill:#08291c;stroke:#2f8a63;stroke-width:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.meter{border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.meter b{display:block;font:500 clamp(17px,2vw,21px) "IBM Plex Mono",monospace;white-space:nowrap}
+.meter span{font-size:13px;color:var(--mut)}
+.region{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 12px;color:#fff;font-weight:600;background:var(--off);transition:background .25s}
+.region small{font-weight:400;opacity:.95;font-size:14px}
+.ctl{margin:12px 0 0}
+.ctl label{display:block;font-weight:600;font-size:15px}
+.ctl output{font:500 15px "IBM Plex Mono",monospace;white-space:nowrap;float:right}
+input[type=range]{width:100%;accent-color:var(--pcb);height:32px;margin:2px 0 0}
+:root[data-theme=dark] input[type=range]{accent-color:#3ddc84}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:#3ddc84}}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--pcb)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.warn{color:var(--warn);font-weight:600;font-size:15px;margin:10px 0 0}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0;padding-top:0}
+.steps .f{font:500 15px "IBM Plex Mono",monospace;overflow-wrap:anywhere;display:block;margin-top:2px}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.task h3{font:700 18px/1.2 "Space Grotesk",sans-serif;margin:0 0 6px}
+.task p{margin:0 0 8px}
+details summary{cursor:pointer;font-weight:600;color:var(--pcb)}
+:root[data-theme=dark] details summary{color:#3ddc84}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) details summary{color:#3ddc84}}
+.basics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.basics div{border-top:4px solid var(--c);padding-top:10px}
+.basics h3{font:700 18px "Space Grotesk",sans-serif;margin:0 0 4px}
+.basics p{margin:0;color:var(--mut)}
+@media(max-width:900px){.lab,.lower{grid-template-columns:minmax(0,1fr)}.panel.ctrls{position:relative}}
+@media(max-width:600px){.tasks,.basics{grid-template-columns:minmax(0,1fr)}.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);padding-block:8px;margin-inline:-18px;padding-inline:18px;border-bottom:1px solid var(--line)}.meter b{font-size:16px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Transistor-Labor</h1>
+      <p class="lead">Ein NPN-Transistor in Emitterschaltung. Verändere Spannungen und Widerstände und beobachte, wie der kleine Basisstrom den großen Kollektorstrom steuert.</p>
+    </div>
+    <div class="presets" role="group" aria-label="Versuche">
+      <button data-p="0">LED schalten</button>
+      <button data-p="1">Verstärkerbereich</button>
+      <button data-p="2">Dämmerungsschalter</button>
+      <button data-p="3">LED überlastet</button>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="board">
+      <svg viewBox="0 0 560 440" role="img" aria-label="Schaltplan der Transistorschaltung">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient>
+          <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#1d6b4a"/></pattern>
+        </defs>
+        <rect width="560" height="440" fill="url(#dots)"/>
+        <!-- Leitungen gemeinsam -->
+        <path class="wire" id="railTop" d="M380 40 H490 V196"/>
+        <path class="wire" d="M490 224 V400 H100"/>
+        <path class="wire" d="M380 40 V70 M380 140 V165 M380 205 V238 L347 258"/>
+        <path class="wire" d="M347 282 L380 302 V400"/>
+        <path class="wire" d="M160 270 H220 M290 270 H345"/>
+        <!-- Batterie Ub -->
+        <g><line x1="470" y1="196" x2="510" y2="196" stroke="var(--cu)" stroke-width="4"/><line x1="480" y1="224" x2="500" y2="224" stroke="var(--cu)" stroke-width="8"/>
+        <text x="514" y="190" class="lbl">+</text><text x="500" y="256" class="lbl" id="tUb">9 V</text></g>
+        <!-- Rc -->
+        <rect class="part" x="366" y="70" width="28" height="70" rx="3"/>
+        <text x="402" y="100" class="lbl">R<tspan font-size="12" dy="4">C</tspan></text><text x="402" y="124" id="tRc">330 Ω</text>
+        <!-- LED -->
+        <g id="ledG">
+          <circle id="ledGlow" cx="380" cy="185" r="46" fill="url(#glow)" opacity="0"/>
+          <path id="ledBody" d="M362 167 H398 L380 203 Z" fill="#5a1d1d" stroke="var(--cu)" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="362" y1="205" x2="398" y2="205" stroke="var(--cu)" stroke-width="4"/>
+          <path d="M404 172 l16 -10 m-6 -1 l6 1 l-1 6 M404 186 l16 -10 m-6 -1 l6 1 l-1 6" stroke="#ffb3b3" stroke-width="2" fill="none" id="ledRays" opacity=".3"/>
+          <text x="426" y="196" class="lbl">LED</text>
+        </g>
+        <path class="wire" id="ledShort" d="M380 165 V205" opacity="0"/>
+        <!-- Transistor -->
+        <circle cx="362" cy="270" r="34" fill="var(--pcb2)" stroke="var(--cu)" stroke-width="3"/>
+        <line x1="347" y1="250" x2="347" y2="290" stroke="var(--cu)" stroke-width="6"/>
+        <path d="M380 302 l-15 -1 l7 -10 z" fill="var(--cu)"/>
+        <text x="296" y="320" class="lbl">T</text><text x="390" y="250">C</text><text x="388" y="312">E</text><text x="326" y="262">B</text>
+        <!-- Rb -->
+        <rect class="part" x="220" y="258" width="70" height="24" rx="3"/>
+        <text x="226" y="246" class="lbl">R<tspan font-size="12" dy="4">B</tspan></text><text x="226" y="306" id="tRb">10 kΩ</text>
+        <!-- Modus Schalter: Ue -->
+        <g id="mS">
+          <path class="wire" d="M160 270 H100 V302 M100 338 V400"/>
+          <circle cx="100" cy="320" r="18" fill="var(--pcb2)" stroke="var(--cu)" stroke-width="4"/>
+          <text x="93" y="317" class="lbl" font-size="14">+</text><text x="94" y="333" class="lbl" font-size="14">−</text>
+          <text x="20" y="315" class="lbl">U<tspan font-size="12" dy="4">E</tspan></text><text x="14" y="340" id="tUe">5,0 V</text>
+        </g>
+        <!-- Modus Dämmerung: Spannungsteiler -->
+        <g id="mD" display="none">
+          <path class="wire" d="M380 40 H160 V90 M160 170 V300 M160 370 V400 H100"/>
+          <rect class="part" x="146" y="90" width="28" height="80" rx="3"/>
+          <text x="40" y="126" class="lbl">R<tspan font-size="12" dy="4">1</tspan></text><text x="40" y="150" id="tR1">10 kΩ</text>
+          <circle cx="160" cy="335" r="32" fill="none" stroke="var(--cu)" stroke-width="2"/>
+          <rect class="part" x="148" y="300" width="24" height="70" rx="3"/>
+          <path d="M100 290 l26 18 m-8 1 l8 -1 l-2 -8 M92 312 l26 18 m-8 1 l8 -1 l-2 -8" stroke="var(--amp)" stroke-width="2.5" fill="none" id="sun"/>
+          <text x="20" y="372" class="lbl">LDR</text><text x="20" y="396" id="tLdr">10 kΩ</text>
+          <circle cx="160" cy="270" r="5" fill="var(--cu)"/>
+        </g>
+        <!-- Stromflüsse -->
+        <path class="flow" id="fC" d="M490 196 V40 H380 V238 L347 258 V282 L380 302 V400 H490 V224"/>
+        <path class="flow" id="fBs" d="M100 302 V270 H345 V282 L380 302 V400 H100 V338"/>
+        <path class="flow" id="f1" d="M380 40 H160 V270"/>
+        <path class="flow" id="fB" d="M160 270 H345 V282 L380 302 V400"/>
+        <path class="flow" id="fL" d="M160 270 V400"/>
+        <!-- Messwerte -->
+        <g><rect class="chip" x="196" y="196" width="128" height="30" rx="6"/><text x="206" y="217" id="mIb">I_B 0,43 mA</text></g>
+        <g><rect class="chip" x="236" y="104" width="122" height="30" rx="6"/><text x="246" y="125" id="mIc">I_C 20 mA</text></g>
+        <g><rect class="chip" x="404" y="270" width="126" height="30" rx="6"/><text x="413" y="291" id="mUce">U_CE 0,2 V</text></g>
+        <g><rect class="chip" x="232" y="336" width="126" height="30" rx="6"/><text x="241" y="357" id="mUbe">U_BE 0,7 V</text></g>
+        <text x="20" y="32" class="lbl" font-size="15" fill="#bfe3cf">NPN · Emitterschaltung</text>
+      </svg>
+    </div>
+
+    <div class="panel ctrls">
+      <div class="status" aria-live="polite">
+        <div class="region" id="region">Sättigung <small id="regionTxt"></small></div>
+        <div class="meter"><span>Basisstrom I<sub>B</sub></span><b id="vIb">–</b></div>
+        <div class="meter"><span>Kollektorstrom I<sub>C</sub></span><b id="vIc">–</b></div>
+        <div class="meter"><span>Spannung U<sub>CE</sub></span><b id="vUce">–</b></div>
+      </div>
+      <div class="mode" role="group" aria-label="Eingang">
+        <button id="modeS" aria-pressed="true">Eingang: Spannung U<sub>E</sub></button>
+        <button id="modeD" aria-pressed="false">Eingang: Lichtsensor</button>
+      </div>
+      <div class="ctl"><label for="ub">Betriebsspannung U<sub>B</sub> <output id="oUb"></output></label><input type="range" id="ub" min="1" max="15" step="0.5"></div>
+      <div class="ctl" id="cUe"><label for="ue">Eingangsspannung U<sub>E</sub> <output id="oUe"></output></label><input type="range" id="ue" min="0" max="5" step="0.05"></div>
+      <div class="ctl" id="cLight" hidden><label for="light">Helligkeit am LDR <output id="oLight"></output></label><input type="range" id="light" min="0" max="100" step="1"></div>
+      <div class="ctl" id="cR1" hidden><label for="r1">Teilerwiderstand R<sub>1</sub> <output id="oR1"></output></label><input type="range" id="r1" min="0" max="1000"></div>
+      <div class="ctl"><label for="rb">Basiswiderstand R<sub>B</sub> <output id="oRb"></output></label><input type="range" id="rb" min="0" max="1000"></div>
+      <div class="ctl"><label for="rc">Kollektorwiderstand R<sub>C</sub> <output id="oRc"></output></label><input type="range" id="rc" min="0" max="1000"></div>
+      <div class="ctl"><label for="beta">Stromverstärkung B <output id="oB"></output></label><input type="range" id="beta" min="20" max="500" step="10"></div>
+      <label class="chk"><input type="checkbox" id="led" checked> <span>LED im Kollektorkreis (U<sub>F</sub> = 2,0 V)</span></label>
+      <p class="warn" id="warn" hidden></p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lower">
+  <div class="panel">
+    <h2 id="chTitle">Kennlinie: Wann schaltet der Transistor?</h2>
+    <div class="fig" id="fig"><svg id="chart" aria-label="Kennlinie"></svg></div>
+    <div class="legend"><span><i style="background:var(--off);opacity:.35"></i>Sperrbereich</span><span><i style="background:var(--act);opacity:.35"></i>Aktiver Bereich</span><span><i style="background:var(--sat);opacity:.35"></i>Sättigung</span><span><i style="background:var(--pcb)"></i>I<sub>C</sub> (links)</span><span><i style="background:var(--cu)"></i>U<sub>CE</sub> (rechts)</span></div>
+  </div>
+  <div class="panel">
+    <h2>Rechenweg</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Die drei Betriebszustände</h2>
+  <div class="basics">
+    <div style="--c:var(--off)"><h3>Sperrbereich</h3><p>U<sub>BE</sub> liegt unter etwa 0,7 V. Es fließt kein Basisstrom, also auch kein Kollektorstrom. Der Transistor ist ein offener Schalter, U<sub>CE</sub> ≈ U<sub>B</sub>.</p></div>
+    <div style="--c:var(--act)"><h3>Aktiver Bereich</h3><p>I<sub>C</sub> = B · I<sub>B</sub>. Ein kleiner Basisstrom steuert einen B-mal größeren Kollektorstrom. Hier arbeitet der Transistor als Verstärker.</p></div>
+    <div style="--c:var(--sat)"><h3>Sättigung</h3><p>R<sub>C</sub> begrenzt den Strom, mehr I<sub>B</sub> bringt nichts mehr. U<sub>CE</sub> fällt auf etwa 0,2 V. Der Transistor ist ein geschlossener Schalter.</p></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Aufgaben zum Ausprobieren</h2>
+  <div class="tasks">
+    <div class="task"><h3>1. Die Schaltschwelle</h3><p>Stelle „LED schalten“ ein und drehe U<sub>E</sub> langsam von 0 V hoch. Ab welcher Spannung beginnt die LED zu leuchten?</p><details><summary>Lösung</summary><p>Ab etwa 0,7 V. Erst dann leitet die Basis-Emitter-Diode und es fließt ein Basisstrom.</p></details></div>
+    <div class="task"><h3>2. Verstärkung messen</h3><p>Wähle „Verstärkerbereich“. Teile I<sub>C</sub> durch I<sub>B</sub>. Was fällt dir auf, wenn du B veränderst?</p><details><summary>Lösung</summary><p>Im aktiven Bereich ist I<sub>C</sub> / I<sub>B</sub> genau B. Doppeltes B ergibt doppelten Kollektorstrom, solange keine Sättigung erreicht wird.</p></details></div>
+    <div class="task"><h3>3. Schutzwiderstand</h3><p>Die LED verträgt höchstens 20 mA. Wie groß muss R<sub>C</sub> bei U<sub>B</sub> = 9 V mindestens sein?</p><details><summary>Lösung</summary><p>R<sub>C</sub> = (9 V − 2,0 V − 0,2 V) / 0,02 A = 340 Ω. Der nächste Normwert ist 390 Ω. Prüfe es mit dem Regler.</p></details></div>
+    <div class="task"><h3>4. Dämmerungsschalter</h3><p>Wähle „Dämmerungsschalter“ und mache es langsam dunkel. Warum geht die LED an, wenn es dunkel wird?</p><details><summary>Lösung</summary><p>Im Dunkeln wird der LDR hochohmig. Am Spannungsteiler fällt dann mehr Spannung über dem LDR ab, die Basis bekommt über 0,7 V und der Transistor schaltet durch. Mit R<sub>1</sub> stellst du die Schaltschwelle ein.</p></details></div>
+  </div>
+  <p class="lead" style="margin-top:16px;font-size:14px">Vereinfachtes Modell: U<sub>BE</sub> = 0,7 V, U<sub>CE,sat</sub> = 0,2 V, LED mit 2,0 V Durchlassspannung, konstantes B. Echte Bauteile weichen leicht ab.</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={mode:'S',ub:9,ue:5,light:60,r1:10000,rb:10000,rc:330,beta:200,led:true};
+const P=[
+ {mode:'S',ub:9,ue:5,rb:10000,rc:330,beta:200,led:true},
+ {mode:'S',ub:9,ue:1.0,rb:100000,rc:1000,beta:200,led:true},
+ {mode:'D',ub:9,light:60,r1:10000,rb:1000,rc:330,beta:200,led:true},
+ {mode:'S',ub:12,ue:5,rb:4700,rc:100,beta:250,led:true}];
+const lg=(v,a,b)=>Math.round(1000*Math.log(v/a)/Math.log(b/a));
+const ex=(t,a,b)=>{const v=a*Math.pow(b/a,t/1000);const e=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/e)*e};
+const R={rb:[100,1e6],rc:[47,10000],r1:[1000,1e6]};
+const de=(x,d)=>x.toFixed(d).replace('.',',');
+function fU(v){return de(v,Math.abs(v)<10?2:1)+' V'}
+function fI(i){if(i<1e-6)return '0 mA';if(i<1e-3)return de(i*1e6,i<1e-5?2:0)+' µA';return de(i*1e3,i<0.01?2:1)+' mA'}
+function fR(r){if(r>=1e6)return de(r/1e6,r%1e6?1:0)+' MΩ';if(r>=1000)return de(r/1000,r%1000?1:0)+' kΩ';return Math.round(r)+' Ω'}
+const ldr=l=>Math.pow(10,6-4*l/100);
+function solve(s,x){
+ const ue=s.mode==='S'?(x??s.ue):null, L=s.mode==='D'?(x??s.light):null;
+ let uth,rth,rl=0;
+ if(s.mode==='S'){uth=ue;rth=s.rb}else{rl=ldr(L);uth=s.ub*rl/(s.r1+rl);rth=s.rb+s.r1*rl/(s.r1+rl)}
+ const uf=s.led?2.0:0;
+ const ib=uth>0.7?(uth-0.7)/rth:0;
+ const icSat=Math.max(0,(s.ub-uf-0.2)/s.rc);
+ const icAct=s.beta*ib;
+ const ic=Math.min(icAct,icSat);
+ const reg=ib<=0||ic<=1e-9?0:(icAct<icSat?1:2);
+ const uled=s.led?uf*(1-Math.exp(-ic/2e-4)):0;
+ let uce=reg===2?0.2:Math.max(0.2,s.ub-uled-ic*s.rc);
+ if(reg===0)uce=s.ub;
+ const ube=Math.min(uth,0.7);
+ const iDiv=s.mode==='D'?(s.ub-uth)/s.r1:0;
+ return{uth,rth,rl,ib,ic,icSat,icAct,reg,uce,ube,uled,uf,iDiv};
+}
+const regName=['Sperrbereich','Aktiver Bereich','Sättigung'];
+const regTxt=['Transistor sperrt: Schalter offen','I_C = B · I_B: Verstärker','Voll durchgeschaltet: Schalter zu'];
+const regCol=['var(--off)','var(--act)','var(--sat)'];
+function flow(el,i){
+ if(i<1e-6){el.style.opacity=0;return}
+ const sp=40+70*Math.log10(i/1e-6);
+ el.style.opacity=Math.min(1,.35+.15*Math.log10(i/1e-6));
+ el.style.animationDuration=(18/sp)+'s';
+}
+function syncInputs(){
+ $('ub').value=S.ub;$('ue').value=S.ue;$('light').value=S.light;$('beta').value=S.beta;$('led').checked=S.led;
+ for(const k of['rb','rc','r1'])$(k).value=lg(S[k],...R[k]);
+}
+function render(){
+ const r=solve(S),D=S.mode==='D';
+ $('modeS').setAttribute('aria-pressed',!D);$('modeD').setAttribute('aria-pressed',D);
+ $('mS').setAttribute('display',D?'none':'inline');$('mD').setAttribute('display',D?'inline':'none');$('cUe').hidden=D;$('cLight').hidden=!D;$('cR1').hidden=!D;
+ $('oUb').textContent=de(S.ub,1)+' V';$('oUe').textContent=de(S.ue,2)+' V';$('oLight').textContent=S.light+' %';
+ $('oR1').textContent=fR(S.r1);$('oRb').textContent=fR(S.rb);$('oRc').textContent=fR(S.rc);$('oB').textContent=S.beta;
+ $('tUb').textContent=de(S.ub,1)+' V';$('tUe').textContent=de(S.ue,2)+' V';$('tRb').textContent=fR(S.rb);$('tRc').textContent=fR(S.rc);$('tR1').textContent=fR(S.r1);$('tLdr').textContent=fR(r.rl||ldr(S.light));
+ $('sun').setAttribute('opacity',.15+.85*S.light/100);
+ $('vIb').textContent=fI(r.ib);$('vIc').textContent=fI(r.ic);$('vUce').textContent=fU(r.uce);
+ $('mIb').textContent='I_B '+fI(r.ib);$('mIc').textContent='I_C '+fI(r.ic);$('mUce').textContent='U_CE '+fU(r.uce);$('mUbe').textContent='U_BE '+fU(r.ube);
+ $('region').firstChild.textContent=regName[r.reg]+' ';$('region').style.background=regCol[r.reg];$('regionTxt').textContent='· '+regTxt[r.reg];
+ $('ledG').style.display=S.led?'':'none';$('ledShort').setAttribute('opacity',S.led?0:1);
+ const b=Math.min(1,r.ic/0.02);
+ $('ledGlow').setAttribute('opacity',b);$('ledRays').setAttribute('opacity',.3+.7*b);
+ $('ledBody').setAttribute('fill',b>0.01?`rgb(${90+165*b},${29+60*b},${29+60*b})`:'#5a1d1d');
+ flow($('fC'),r.ic);
+ if(D){$('fBs').style.opacity=0;flow($('f1'),r.iDiv);flow($('fB'),r.ib);flow($('fL'),Math.max(0,r.iDiv-r.ib))}
+ else{flow($('fBs'),r.ib);for(const k of['f1','fB','fL'])$(k).style.opacity=0}
+ const w=[];
+ if(S.led&&r.ic>0.03)w.push('Achtung: '+fI(r.ic)+' durch die LED – sie würde durchbrennen (max. 20 mA). Vergrößere R_C.');
+ const pt=r.uce*r.ic+r.ube*r.ib;
+ if(pt>0.5)w.push('Verlustleistung am Transistor '+de(pt,2)+' W – ein kleiner Transistor wie der BC547 wird zu heiß (max. 0,5 W).');
+ $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+ steps(r,pt);drawChart();
+}
+function steps(r,pt){
+ const D=S.mode==='D',L=[];
+ if(D)L.push(['Spannungsteiler am LDR ('+fR(r.rl)+')',`U_Basis,leer = U_B · R_LDR / (R_1 + R_LDR) = ${fU(S.ub)} · ${fR(r.rl)} / (${fR(S.r1)} + ${fR(r.rl)}) = ${fU(r.uth)}`]);
+ const uin=D?'U_Teiler':'U_E',rr=D?'R_ers':'R_B';
+ L.push(['Basisstrom',r.uth>0.7?`I_B = (${uin} − 0,7 V) / ${rr} = (${fU(r.uth)} − 0,7 V) / ${fR(r.rth)} = ${fI(r.ib)}`:`${uin} = ${fU(r.uth)} < 0,7 V → I_B = 0`]);
+ L.push(['Kollektorstrom ohne Begrenzung',`B · I_B = ${S.beta} · ${fI(r.ib)} = ${fI(r.icAct)}`]);
+ L.push(['Größtmöglicher Strom durch R_C',`I_C,max = (U_B − ${S.led?'U_LED − ':''}0,2 V) / R_C = (${fU(S.ub)}${S.led?' − 2,0 V':''} − 0,2 V) / ${fR(S.rc)} = ${fI(r.icSat)}`]);
+ L.push(['Ergebnis: '+regName[r.reg],r.reg===0?'Kein Basisstrom → I_C = 0, U_CE = U_B = '+fU(r.uce):r.reg===1?`B · I_B < I_C,max → I_C = ${fI(r.ic)}, U_CE = U_B − ${S.led?'U_LED − ':''}I_C · R_C = ${fU(r.uce)}`:`B · I_B > I_C,max → I_C = ${fI(r.ic)}, U_CE ≈ 0,2 V`]);
+ L.push(['Verlustleistung Transistor',`P = U_CE · I_C + U_BE · I_B = ${de(pt*1000,1)} mW`]);
+ $('steps').innerHTML=L.map(([h,f])=>`<li>${h}<span class="f">${f.replace(/_([A-Za-z,]+)/g,'<sub>$1</sub>')}</span></li>`).join('');
+}
+const svg=$('chart'),fig=$('fig');
+function drawChart(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const D=S.mode==='D',m={l:52,r:52,t:16,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const xmax=D?100:5,N=200,pts=[];
+ for(let k=0;k<=N;k++){const x=xmax*k/N;pts.push([x,solve(S,x)])}
+ const icMax=Math.max(1e-3,...pts.map(p=>p[1].ic))*1.15,uMax=Math.max(1,S.ub)*1.05;
+ const X=x=>m.l+iw*x/xmax,Y1=i=>m.t+ih*(1-i/icMax),Y2=u=>m.t+ih*(1-u/uMax);
+ let o='';
+ let st=0;for(let k=1;k<=N+1;k++){if(k===N+1||pts[k][1].reg!==pts[st][1].reg){o+=`<rect x="${X(pts[st][0])}" y="${m.t}" width="${X(pts[k-1][0])-X(pts[st][0])+iw/N}" height="${ih}" fill="${regCol[pts[st][1].reg]}" opacity=".16"/>`;st=k}}
+ const step=(v)=>{const r=v/4,p=Math.pow(10,Math.floor(Math.log10(r)));return [1,2,2.5,5,10].map(f=>f*p).find(f=>f>=r)};
+ const si=step(icMax*1e3)/1e3;for(let v=0;v<=icMax;v+=si){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y1(v)}" y2="${Y1(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y1(v)+4}" text-anchor="end">${de(v*1e3,si<1e-3?1:0)}</text>`}
+ const su=step(uMax);for(let v=0;v<=uMax;v+=su)o+=`<text x="${W-m.r+6}" y="${Y2(v)+4}">${de(v,su<1?1:0)}</text>`;
+ const xs=D?(W<520?25:10):(W<520?1:0.5);for(let v=0;v<=xmax+1e-9;v+=xs)o+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${D?v+' %':de(v,1)}</text>`;
+ o+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">${D?'Helligkeit am LDR':'Eingangsspannung U_E in V'}</text><text x="4" y="${m.t+4}" dominant-baseline="hanging" transform="rotate(-90 4 ${m.t})" text-anchor="end" style="display:none"></text>`;
+ o+=`<text x="${m.l}" y="${m.t-2}" style="font-weight:600">mA</text><text x="${W-m.r+6}" y="${m.t-2}" style="font-weight:600">V</text>`;
+ o+=`<polyline fill="none" stroke="var(--cu)" stroke-width="2" points="${pts.map(p=>X(p[0])+','+Y2(p[1].uce)).join(' ')}"/>`;
+ o+=`<polyline fill="none" stroke="var(--pcb)" stroke-width="3.5" points="${pts.map(p=>X(p[0])+','+Y1(p[1].ic)).join(' ')}"/>`;
+ const cx=D?S.light:S.ue,c=solve(S);
+ o+=`<line x1="${X(cx)}" x2="${X(cx)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".5"/><circle cx="${X(cx)}" cy="${Y1(c.ic)}" r="7" fill="var(--pcb)" stroke="var(--card)" stroke-width="3"/><circle cx="${X(cx)}" cy="${Y2(c.uce)}" r="5" fill="var(--cu)" stroke="var(--card)" stroke-width="2"/>`;
+ const lx=X(cx)>W/2?X(cx)-10:X(cx)+10,an=X(cx)>W/2?'end':'start';
+ o+=`<text x="${lx}" y="${Math.min(Math.max(Y1(c.ic)-12,m.t+14),m.t+ih-6)}" text-anchor="${an}" style="fill:var(--ink);font-weight:600">Arbeitspunkt: ${fI(c.ic)}</text>`;
+ svg.innerHTML=o;
+ $('chTitle').textContent=D?'Kennlinie: Bei welcher Helligkeit schaltet die LED?':'Kennlinie: Ab 0,7 V beginnt der Strom zu fließen';
+}
+const ro=new ResizeObserver(drawChart);ro.observe(fig);
+for(const k of['ub','ue','light','beta'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;render()});
+for(const k of['rb','rc','r1'])$(k).addEventListener('input',e=>{S[k]=ex(+e.target.value,...R[k]);render()});
+$('led').addEventListener('change',e=>{S.led=e.target.checked;render()});
+$('modeS').onclick=()=>{S.mode='S';render()};
+$('modeD').onclick=()=>{S.mode='D';if(S.rb>2200)S.rb=1000;syncInputs();render()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,P[+b.dataset.p]);syncInputs();render()});
+const start=d=>{if(d&&d.mode)Object.assign(S,d);syncInputs();render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
